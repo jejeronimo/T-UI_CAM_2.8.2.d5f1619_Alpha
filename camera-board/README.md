@@ -4,9 +4,9 @@ The T-Deck Plus has no free GPIO for a camera, so the camera is a separate ESP32
 UART slave on the GPS port (GPIO43 / 44). The firmware's `camera.*` and `torch.*` Lua libraries
 (`src/TDeckCameraBridge.cpp`) take the GPS UART over while an app uses the camera and give it back afterwards.
 
-<img src="../docs/photos/camera-board-in-case.jpg" width="60%">
+<img src="../docs/photos/camera-board-front.jpg" height="380"> <img src="../docs/photos/camera-board-in-case.jpg" height="380">
 
-*The board mounted in the case (own photo).*
+*Left: the board as received (silkscreen "ESP32-S3-CAM", camera flex marked "TY-OV3660-21MM-V3.0", microSD slot, white LED). Right: mounted in the case. My own photos.*
 
 - **Board used:** ESP32-S3-CAM with an OV3660 sensor (no autofocus) —
   [AliExpress listing](https://fr.aliexpress.com/item/1005012028291118.html). The listing may change or disappear;
@@ -18,12 +18,12 @@ UART slave on the GPS port (GPIO43 / 44). The firmware's `camera.*` and `torch.*
 
 | T-Deck Plus | Camera board |
 |---|---|
-| GPIO43 (Serial1 TX) | GPIO0 (RX) |
-| GPIO44 (Serial1 RX) | GPIO2 (TX) |
+| GPIO43 (Serial1 TX) | GPIO0 (RX) — header pin marked `IO0` |
+| GPIO44 (Serial1 RX) | GPIO2 (TX) — header pin marked `IO2` |
 | GND | GND (**common ground is mandatory**) |
 
 Link speed: 1 843 200 baud, 8N1 (`LINK_BAUD` in the sketch and `CAMERA_LINK_BAUD` in `TDeckCameraBridge.cpp` must match).
-The torch LED is on GPIO1 of the camera board (active low, driven by PWM). The sensor has no PWDN wire on this board
+The torch LED (the white LED next to the board name in the photo, the one T-Torch drives) is on GPIO1 of the camera board (active low, driven by PWM). The sensor has no PWDN wire on this board
 (`PWDN_GPIO_NUM -1`).
 
 ## Camera pins used by the sketch

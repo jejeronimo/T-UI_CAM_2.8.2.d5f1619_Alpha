@@ -64,9 +64,9 @@ The camera is a separate ESP32-S3 board with an OV3660 sensor, talking to the T-
   [camera-board/README.md](camera-board/README.md)).
 - Firmware: `camera-board/esp32s3_ov3660_uart_camera.ino` (the Arduino IDE wants it inside a folder of the same name).
 
-<img src="docs/photos/camera-board-in-case.jpg" width="48%"> <img src="docs/photos/case-inside-board.jpg" height="300">
+<img src="docs/photos/camera-board-front.jpg" height="300"> <img src="docs/photos/camera-board-in-case.jpg" height="300"> <img src="docs/photos/case-inside-board.jpg" height="300">
 
-*The board as mounted in the case (my own photos).*
+*The board (front: OV3660 camera, microSD slot, white LED) and as mounted in the case — my own photos.*
 
 ### Case
 
