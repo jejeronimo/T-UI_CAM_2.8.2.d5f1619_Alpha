@@ -16,17 +16,25 @@ UART slave on the GPS port (GPIO43 / 44). The firmware's `camera.*` and `torch.*
 
 ## Wiring to the T-Deck Plus (GPS Grove port)
 
-| T-Deck Plus | Camera board |
+Only **4 wires** link the two boards, all on the 4 pins of the T-Deck Plus external GPS connector:
+
+| T-Deck Plus (GPS connector) | Camera board |
 |---|---|
 | GPIO43 (Serial1 TX) | GPIO0 (RX) — header pin marked `IO0` |
 | GPIO44 (Serial1 RX) | GPIO2 (TX) — header pin marked `IO2` |
 | GND | GND (**common ground is mandatory**) |
+| Power pin of the connector | `3V3` — the board is powered at 3.3 V |
+
+Nothing else is wired: the camera pins below are internal to the board.
 
 Link speed: 1 843 200 baud, 8N1 (`LINK_BAUD` in the sketch and `CAMERA_LINK_BAUD` in `TDeckCameraBridge.cpp` must match).
 The torch LED (the white LED next to the board name in the photo, the one T-Torch drives) is on GPIO1 of the camera board (active low, driven by PWM). The sensor has no PWDN wire on this board
 (`PWDN_GPIO_NUM -1`).
 
-## Camera pins used by the sketch
+## Camera pins used by the sketch (internal to the board — nothing to wire)
+
+These are the connections between the OV3660 module and the ESP32-S3 on the camera board itself. They only matter if
+your board uses a different pin map.
 
 | Signal | GPIO | Signal | GPIO |
 |---|---|---|---|
