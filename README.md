@@ -72,7 +72,7 @@ The camera is a separate ESP32-S3 board with an OV3660 sensor, talking to the T-
 
 [`case/tdeck-plus-126090-cam.3mf`](case/tdeck-plus-126090-cam.3mf) is a back shell for the T-Deck Plus with a
 window for the camera lens and the torch LED, a hole for the antenna, and room for the camera board.
-Print settings and notes are in [case/README.md](case/README.md).
+Free for personal, non-commercial use (CC BY-NC 4.0). Print settings and notes are in [case/README.md](case/README.md).
 
 <img src="case/preview.png" width="22%"> <img src="docs/photos/case-back.jpg" width="38%"> <img src="docs/photos/case-inside-battery.jpg" height="250">
 
@@ -100,6 +100,8 @@ Hardware needed per app:
 
 ## Licence and credits
 
+- 3D case (`case/`): © jejeronimo, **CC BY-NC 4.0** — personal, non-commercial use only; see `case/LICENSE.md`. This folder is the only exception to the GPL below.
+- Picou's music and sound effects (`sd-apps/picou/*.wav`) are original tunes written for this project with AI assistance (Claude); they are part of the repository and under GPL-3.0 like the rest.
 - Firmware: **GPL-3.0** (inherited from Meshtastic; see `LICENSE`). The upstream Meshtastic README is kept in `firmware/UPSTREAM_README.md`.
 - T-UI launcher and Lua engine: © Jake Howe — <https://github.com/jeeab/t-ui-firmware>. This fork is not affiliated with or endorsed by him.
 - Meshtastic® is a registered trademark of Meshtastic LLC.

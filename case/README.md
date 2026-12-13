@@ -1,6 +1,6 @@
 # Case for the T-Deck Plus with the camera board
 
-[`tdeck-plus-126090-cam.3mf`](tdeck-plus-126090-cam.3mf) — my own design: a back shell for the LilyGo T-Deck Plus
+[`tdeck-plus-126090-cam.3mf`](tdeck-plus-126090-cam.3mf) — my own design, licensed **CC BY-NC 4.0** (personal use only, no commercial use, see [LICENSE.md](LICENSE.md)): a back shell for the LilyGo T-Deck Plus
 with a raised window for the camera lens and the torch LED, an antenna opening, and room for the camera board. Exported from Bambu Studio 2.9.1 (object name `tdeck-plus-126090-cam`).
 
 <img src="preview.png" width="30%"> <img src="../docs/photos/case-back.jpg" width="60%">
