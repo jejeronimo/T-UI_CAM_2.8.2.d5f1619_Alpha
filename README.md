@@ -14,7 +14,7 @@ LoRa file transfer — all as Lua apps on the SD card, backed by new firmware br
 | Folder | What |
 |---|---|
 | `firmware/` | Complete buildable firmware source (PlatformIO, env `t-deck-tft`). T-UI tree rebased on Meshtastic `v2.8.2.d5f1619` and `meshtastic-device-ui` `57c7bc6`. |
-| `sd-apps/` | Six Lua apps to copy to the SD card under `/apps/<name>/`: **T-Photo, T-Torch, T-Gallery, T-Voc, T-Music, T-Send**. |
+| `sd-apps/` | Seven Lua apps to copy to the SD card under `/apps/<name>/`: **T-Photo, T-Torch, T-Gallery, T-Voc, T-Music, T-Send** and the game **Picou**. |
 | `camera-board/` | Arduino sketch for the companion ESP32-S3 + OV3660 camera board (UART slave, wired to the GPS Grove connector). |
 | `CHANGES.md` | Everything that differs from the official T-UI, file by file. |
 
@@ -37,6 +37,7 @@ platformio run --environment t-deck-tft --target upload
 ```
 
 Then copy the folders of `sd-apps/` to the SD card (`/apps/t-photo/`, `/apps/t-torch/`, …) and reboot.
+Copy **Picou** as a whole folder (`/apps/picou/`, about 24 MB because of its `.wav` tunes); on first launch it moves its tunes to `/Music/`.
 The SD card must be FAT32 (smallest allocation unit).
 
 Hardware needed per app:
@@ -47,6 +48,7 @@ Hardware needed per app:
 | T-Gallery | SD card only |
 | T-Voc, T-Music | T-Deck Plus microphone (ES7210) and speaker; SD card |
 | T-Send | two T-Deck Plus running this firmware |
+| Picou | T-Deck Plus speaker and SD card (touch screen or keyboard); firmware `voc.section` |
 
 ## Licence and credits
 

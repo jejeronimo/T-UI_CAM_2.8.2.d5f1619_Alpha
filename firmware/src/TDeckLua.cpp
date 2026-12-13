@@ -184,6 +184,7 @@ extern "C" int tdeck_voc_bias(int idx);
 extern "C" bool tdeck_voc_seek(int32_t ms);
 extern "C" bool tdeck_voc_pause(void);
 extern "C" bool tdeck_voc_resume(void);
+extern "C" bool tdeck_voc_section(int32_t fromMs, int32_t toMs);
 extern "C" void tdeck_voc_levels(int out[8]);
 
 // T-PIX (2026-11-17) : photos en LoRa. Radio = src/TDeckPix.cpp, SD = GalleryBridge.cpp,
@@ -1560,6 +1561,14 @@ static int api_voc_pause(lua_State *L)
     return 1;
 }
 
+// voc.section(de_ms, a_ms) -> ok : le morceau du WAV en cours tourne en boucle depuis la memoire (voc.stop l'arrete).
+// 1er appel juste apres voc.play, puis a tout moment pour changer de morceau.
+static int api_voc_section(lua_State *L)
+{
+    lua_pushboolean(L, tdeck_voc_section((int32_t)luaL_optinteger(L, 1, 0), (int32_t)luaL_optinteger(L, 2, 0)));
+    return 1;
+}
+
 // voc.resume() -> ok : reprend la lecture la ou elle a ete mise en pause.
 static int api_voc_resume(lua_State *L)
 {
@@ -1706,6 +1715,7 @@ extern "C" int tdeck_lua_app_start(const char *script)
                                       {"seek", api_voc_seek},       {"levels", api_voc_levels},
                                       {"pause", api_voc_pause},     {"resume", api_voc_resume},
                                       {"details", api_voc_details}, {"convert", api_voc_convert},
+                                      {"section", api_voc_section},
                                       {"dir", api_voc_dir},         {"list", api_voc_list},
                                       {nullptr, nullptr}};
     luaL_newlib(AppL, screenLib);

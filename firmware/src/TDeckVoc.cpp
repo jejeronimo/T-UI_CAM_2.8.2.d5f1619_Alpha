@@ -229,6 +229,9 @@ size_t s_done = 0;              // octets deja ecrits sur la SD (enregistrement)
 volatile uint32_t s_dropped = 0; // enregistrement : octets perdus (tampon plein, SD trop lente)
 volatile bool s_eof = false;    // lecture : tout le fichier est passe dans le tampon
 volatile bool s_writeFail = false;
+// voc.section : un morceau du son tourne sans fin depuis la PSRAM (aucune relecture de la SD)
+volatile bool s_loop = false, s_jump = false;    // s_jump : aller tout de suite au debut du morceau
+volatile uint32_t s_loopA = 0, s_loopB = 0;      // debut et fin du morceau (octets dans le tampon)
 volatile bool s_playEnded = false; // lecture finie (ou echouee) : voc.poll() range tout
 size_t s_lastSync = 0;
 // Saut dans le fichier pendant la lecture (voc.seek) : le son est arrete puis relance depuis ce point.
@@ -647,6 +650,13 @@ class RingSource : public AudioFileSource
         uint8_t *d = (uint8_t *)data;
         uint32_t got = 0, waited = 0;
         while (got < len && open_) {
+            // voc.section : seulement quand tout le son est en memoire et l'en-tete deja lu. s_rd n'est
+            // modifie que par ce consommateur, et le producteur a fini (s_eof).
+            bool looping = s_loop && s_eof && s_rd >= kHdr && s_wr >= s_loopB && s_wr <= kRing;
+            if (looping && (s_jump || s_rd >= s_loopB)) {
+                s_jump = false;
+                s_rd = s_loopA;
+            }
             uint32_t used = s_wr - s_rd;
             if (used) {
                 uint32_t off = s_rd % kRing, n = len - got;
@@ -654,6 +664,8 @@ class RingSource : public AudioFileSource
                     n = used;
                 if (n > kRing - off)
                     n = kRing - off;
+                if (looping && n > s_loopB - s_rd)
+                    n = s_loopB - s_rd;
                 memcpy(d + got, s_buf + off, n);
                 __sync_synchronize(); // copie terminee avant de liberer la place
                 s_rd += n;
@@ -1808,6 +1820,8 @@ extern "C" bool tdeck_voc_play(const char *name)
         return false;
     }
     s_playTmp = !strcmp(name, kPlayTmp); // (le decodage d'un .c2 : supprime apres la lecture)
+    s_loop = false;                      // la boucle se redemande a chaque lecture (voc.section)
+    s_jump = false;
     s_mus = false;
     s_musHeld = false;
     if (s_file)
@@ -1871,6 +1885,36 @@ extern "C" bool tdeck_voc_play(const char *name)
     s_state = V_LOAD;
     LOG_INFO("voc: lecture '%s' format 0x%X, %u voie(s), %u Hz, %u bits, %u ms", s_path, (unsigned)w.fmt,
              (unsigned)w.channels, (unsigned)w.rate, (unsigned)w.bits, (unsigned)s_totalMs);
+    return true;
+}
+
+// voc.section(de, a) en ms : le morceau [de, a[ du son tourne en boucle (a <= 0 : jusqu'a la fin). WAV seulement,
+// qui doit tenir entier dans le tampon une fois decode (1 Mo, soit 32 s en 16 kHz mono). 1er appel juste apres
+// voc.play (rien ne joue encore), ensuite a tout moment : le saut est immediat. false si impossible.
+extern "C" bool tdeck_voc_section(int32_t fromMs, int32_t toMs)
+{
+    if (s_mus || !s_buf || s_total <= kHdr || s_total > kRing)
+        return false;
+    if (s_state != V_LOAD && !(s_loop && (s_state == V_PLAY || s_state == V_PAUSE)))
+        return false;
+    uint32_t end = (uint32_t)s_total;
+    uint32_t a = kHdr + (uint32_t)(((uint64_t)(fromMs > 0 ? fromMs : 0) * s_byteRate / 1000) & ~1ull);
+    uint32_t b = toMs > 0 ? kHdr + (uint32_t)(((uint64_t)toMs * s_byteRate / 1000) & ~1ull) : end;
+    if (b > end)
+        b = end;
+    if (a >= b)
+        return false;
+    bool first = !s_loop;
+    if (first) {
+        // le lecteur WAV s'arrete apres la taille annoncee dans l'en-tete (octet 40 du tampon) : "infinie"
+        put32(s_buf + 40, 0x7FFFFFFEu);
+        put32(s_buf + 4, 0x7FFFFFFEu + 36u);
+    }
+    s_loopA = a;
+    s_loopB = b;
+    __sync_synchronize(); // les bornes avant les drapeaux
+    s_jump = !(first && a == kHdr);
+    s_loop = true;
     return true;
 }
 
@@ -2650,6 +2694,7 @@ extern "C" bool tdeck_voc_details(const char *, int out[12])
     return false;
 }
 extern "C" bool tdeck_voc_seek(int32_t) { return false; }
+extern "C" bool tdeck_voc_section(int32_t, int32_t) { return false; }
 extern "C" bool tdeck_voc_pause(void) { return false; }
 extern "C" bool tdeck_voc_resume(void) { return false; }
 extern "C" void tdeck_voc_levels(int out[8])

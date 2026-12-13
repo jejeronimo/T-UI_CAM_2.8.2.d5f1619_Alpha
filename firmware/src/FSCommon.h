@@ -41,12 +41,15 @@ using namespace STM32_LittleFS_Namespace;
 #endif
 // Use FS_PARTITION_LABEL (e.g. "tuispiffs") if that partition exists, else fall back to the default "spiffs"
 // (e.g. when the partition table was rewritten by a bootloader/launcher that only knows "spiffs").
+static inline const char *fsLabelEsp32()
+{
+    if (esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_SPIFFS, FS_PARTITION_LABEL))
+        return FS_PARTITION_LABEL;
+    return "spiffs";
+}
 static inline bool fsBeginEsp32()
 {
-    const char *label = FS_PARTITION_LABEL;
-    if (!esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_SPIFFS, label))
-        label = "spiffs";
-    return LittleFS.begin(true, "/littlefs", 10, label); // format on failure
+    return LittleFS.begin(true, "/littlefs", 10, fsLabelEsp32()); // format on failure
 }
 #define FSBegin() fsBeginEsp32()
 #define FILE_O_WRITE "w"

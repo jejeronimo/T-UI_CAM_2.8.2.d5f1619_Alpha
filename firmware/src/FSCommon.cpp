@@ -411,6 +411,7 @@ void fsInit()
         // assert(0); This auto-formats the partition, so no need to fail here.
     }
 #if defined(ARCH_ESP32)
+    LOG_INFO("Filesystem partition \"%s\" (wanted \"%s\")", fsLabelEsp32(), FS_PARTITION_LABEL);
     LOG_DEBUG("Filesystem files (%d/%d Bytes):", FSCom.usedBytes(), FSCom.totalBytes());
 #else
     LOG_TRACE("Filesystem files:");

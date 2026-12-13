@@ -32,14 +32,14 @@ Official API: `screen`, `device`, `store`, `net`, `canvas` (`rect`, `line`, `spr
 
 | Library | New functions |
 |---|---|
-| `device` | `beep` (RTTTL melody, respects the Settings sound switch) |
+| `device` | `beep` (respects the Settings sound switch), `rtttl` (play an RTTTL melody) |
 | `canvas` | `image`, `image_dims`, `view_open`/`view_draw`/`view_close`, `last_error`, `mem_info`, `last_decode_mode`, `last_fast_timing` |
 | `camera` | `begin`, `close`, `preview`, `capture`, `mirror`, `light`, `resolution`, `orientation`, `zoom`, `autofocus` |
 | `torch` | `set`, `get`, `close` |
 | `sdcard` | `remove`, `size`, `mkdir`, `rmdir`, `move`, `rotate`, `exif_rotation`, `convert`, `prewarm_thumb`, `thumb_ready`, `thumb_failed` |
 | `video` | `frame`, `close` (Motion-JPEG in `.avi`) |
 | `pix` | `me`, `nodes`, `send`, `recv`, `tx_state`, `airtime`, `stats`, `has_key`, `request_key`, `key_state`, `duty_override`, `polite`, `open_read`/`read`/`close_read`, `wr_open`/`write`/`wr_sync`/`wr_close`, `crc`, `preview`, `close` |
-| `voc` | `record`, `play`, `stop`, `poll`, `pause`, `resume`, `seek`, `gain`, `mic`, `volume`, `rate`, `clock`, `analog`, `bias`, `slots`, `levels`, `info`, `details`, `convert`, `dir`, `list`, `close` |
+| `voc` | `record`, `play`, `stop`, `poll`, `pause`, `resume`, `seek`, `gain`, `mic`, `volume`, `rate`, `clock`, `analog`, `bias`, `slots`, `levels`, `info`, `details`, `convert`, `dir`, `list`, `section`, `close` |
 
 Engine behaviour:
 
@@ -55,7 +55,7 @@ Engine behaviour:
 | `src/TDeckCameraBridge.cpp` | Time-shares the GPS UART (`Serial1`, GPIO43/44) with an external ESP32-S3 + OV3660 camera board while T-Photo is open. Claim/release is deferred to the main loop (calling `gps->enable/disable` from the LVGL task caused reboots). 3 capture tiers (3 MP, 2 MP, 1 MP). |
 | `src/TDeckGpsControl.cpp` | Backs off while the camera owns the UART (otherwise its 20 s watchdog stole the port and the preview went black). |
 | `lib/meshtastic-device-ui/source/graphics/TFT/GalleryBridge.cpp` (+ `GalleryJpegEnc.h`) | Folder listing, JPEG/PNG/BMP decode scaled to fit (into a private buffer, never straight into the shared canvas), EXIF rotation, thumbnails, Motion-JPEG AVI playback (no audio). Uses Espressif's SIMD `esp_new_jpeg` (prebuilt static lib in `lib/esp_new_jpeg/`). |
-| `src/TDeckVoc.cpp`, `TDeckVocDec.h` | ES7210 microphone (I2S), WAV recording (mono, 16 kHz, 16-bit), Codec2 encode/decode (1200 and 3200 bit/s), playback, pause/seek, level meter data. |
+| `src/TDeckVoc.cpp`, `TDeckVocDec.h` | ES7210 microphone (I2S), WAV recording (mono, 16 kHz, 16-bit), Codec2 encode/decode (1200 and 3200 bit/s), playback, pause/seek, level meter data. `voc.section(from_ms, to_ms)` loops one part of a WAV that fits in the PSRAM buffer (1 MB, 32 s at 16 kHz mono) without re-reading the SD card; used by Picou for seamless game music. |
 | `src/TDeckVocMus.h/.cpp` | Music decoders in a separate task on core 0: MP3 and AAC (Helix), FLAC, Ogg Opus; WAV PCM 8–32-bit/float/IMA-ADPCM/GSM; stereo folded to mono. Ogg Vorbis and `.m4a` are not supported. |
 | `src/TDeckPix.cpp` | LoRa bridge for T-Send: Meshtastic `PRIVATE_APP` (port 256), unicast, PKC-encrypted when keys were exchanged, `hop_limit=0` by default (a 250 KB photo ≈ 1250 packets, they must not be relayed), `BACKGROUND` priority so text messages overtake file packets, and EU_868 duty-cycle accounting before handing packets to the router. |
 | `src/TDeckBeep.cpp` | `tdeck_play_rtttl()` — short RTTTL jingles (e.g. "transfer finished"). |
@@ -73,6 +73,7 @@ Engine behaviour:
 - `default_16MB_tui.csv` and `-D FS_PARTITION_LABEL="tuispiffs"` — the config partition is called `tuispiffs`
   instead of `spiffs`, so T-UI can be installed beside another firmware (e.g. MeshCore) through
   [bmorcelli's Launcher] without sharing configuration.
+- `src/FSCommon.cpp/.h`: if no partition called `tuispiffs` exists the firmware falls back to the legacy `spiffs` label, and logs which partition it mounted.
 - `platformio.ini` (env `t-deck-tft`): LovyanGFX `1.2.28` (was `1.2.24`), `-D CALIBRATE_TOUCH=0` enabled,
   `esp_new_jpeg` linked (`-L lib/esp_new_jpeg/lib/esp32s3 -l esp_new_jpeg`, this env only), `extra_scripts/ld_response_file.py`.
 
@@ -86,6 +87,7 @@ Engine behaviour:
 | T-Voc | 52 KB | Dictaphone, no time limit; WAV or Codec2 (1200/3200); level meter; list, play, delete, convert. | `voc` API |
 | T-Music | 31 KB | Player for the `/Music` folder (wav, codec2, mp3, flac, aac, opus/ogg-opus), same UI as T-Voc. Independent of T-Voc. | `voc` API |
 | T-Send | 54 KB | Send any file (≤ 300 KB) over LoRa between two T-Decks; receives into `/LoRa Rx Files`. Fixed-size numbered parts (200 B), acknowledgements and resume, inspired by Reticulum Resources. | `pix` API on both devices |
+| Picou | 49 KB (+ about 24 MB of `.wav` tunes) | Maze chase for the touch screen or keyboard: Picou the hedgehog eats every berry in six gardens while three foxes hunt him; golden acorns make the foxes run for a few seconds. Five lives, a tunnel across the side hedges, original layouts, music all game long. On first launch it moves its tunes to `/Music/`. | `voc.section`, `device.rtttl` (optional, falls back to `device.beep`) |
 
 These apps use firmware extensions and exceed the 16 KB limit of the official *Get Apps* store, so they are not
 store candidates — they ship with this firmware.
