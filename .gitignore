@@ -1,0 +1,10 @@
+firmware/.pio/
+firmware/managed_components/
+firmware/sdkconfig.t-deck-tft
+firmware/lib/meshtastic-device-ui/maps/
+__pycache__/
+*.avant-*
+*.bak
+*.orig
+.vscode/
+*.code-workspace

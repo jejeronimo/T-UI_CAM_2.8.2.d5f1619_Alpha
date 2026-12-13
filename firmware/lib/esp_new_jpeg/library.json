@@ -1,0 +1,8 @@
+{
+  "name": "esp_new_jpeg",
+  "version": "1.0.2",
+  "description": "Espressif SIMD JPEG codec — prebuilt static libs per chip (lib/<chip>/libesp_new_jpeg.a), headers in include/. No source to compile here (test_app/ is Espressif's own ESP-IDF test harness, not part of this build). Linked explicitly via -L/-l in variants/esp32s3/t-deck/platformio.ini's [env:t-deck-tft] only — see the v12 note in GalleryBridge.cpp.",
+  "build": {
+    "srcFilter": ["-<*>"]
+  }
+}

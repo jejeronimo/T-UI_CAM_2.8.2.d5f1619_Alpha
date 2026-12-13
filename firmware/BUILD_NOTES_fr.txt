@@ -1,0 +1,9 @@
+- Brancher et allumer le T-deck
+- Ouvrir dossier "t-ui-firmware-main"
+- Taper "PowerShell"
+
+- Pour compiler et transférer, taper :
+C:\.platformio\penv\Scripts\platformio.exe run --environment t-deck-tft --target upload
+
+- Pour transférer sans compiler, taper : 
+C:\.platformio\penv\Scripts\platformio.exe run --environment t-deck-tft --target nobuild --target upload
